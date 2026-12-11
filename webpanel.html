@@ -258,9 +258,11 @@
 
     .summary-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 12px;
-      padding: 7px 0;
+      align-items: baseline;
+      gap: 6px 12px;
+      padding: 8px 0;
       border-bottom: 1px solid rgba(148, 163, 184, 0.08);
       font-size: 13px;
     }
@@ -271,14 +273,17 @@
 
     .summary-key {
       color: var(--text-secondary);
-      flex-shrink: 0;
+      flex: 1 1 auto;
+      min-width: 140px;
     }
 
     .summary-val {
       color: var(--text-primary);
       font-weight: 500;
       text-align: right;
-      word-break: break-word;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: normal;
     }
 
     .actions {
