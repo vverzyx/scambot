@@ -469,10 +469,17 @@
       }
     }
 
+    function normalizeUsername(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const clean = s.replace(/^@+/, "").trim();
+      return clean ? `@${clean}` : "";
+    }
+
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     const tgUsernameInput = document.getElementById("tg_username");
     if (tgUser && tgUser.username && !tgUsernameInput.value) {
-      tgUsernameInput.value = `@${tgUser.username}`;
+      tgUsernameInput.value = normalizeUsername(tgUser.username);
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -554,7 +561,7 @@
       const tid = tournamentSelect.value.trim();
       const nick = document.getElementById("nickname").value.trim();
       const gid = document.getElementById("game_id").value.trim();
-      const tgun = document.getElementById("tg_username").value.trim();
+      const tgun = normalizeUsername(document.getElementById("tg_username").value);
 
       setFieldInvalid("tournament_id", !tid);
       if (!tid) ok = false;
@@ -598,10 +605,7 @@
     function getFormData() {
       const nick = document.getElementById("nickname").value.trim();
       const gid = document.getElementById("game_id").value.trim();
-      let tgun = document.getElementById("tg_username").value.trim();
-      if (tgun && !tgun.startsWith("@")) {
-        tgun = `@${tgun}`;
-      }
+      const tgun = normalizeUsername(document.getElementById("tg_username").value);
       const c1 = document.getElementById("custom_field_1").value.trim();
       const c2 = document.getElementById("custom_field_2").value.trim();
       const rawOptText = tournamentSelect.options[tournamentSelect.selectedIndex].text;
