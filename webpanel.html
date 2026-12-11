@@ -42,7 +42,6 @@
       overflow-x: hidden;
     }
 
-    /* Атмосферный тёмный фон с сине-фиолетовыми акцентами */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -76,7 +75,6 @@
       padding: 20px 16px 36px;
     }
 
-    /* Шапка */
     .header {
       margin-bottom: 18px;
     }
@@ -116,7 +114,6 @@
       color: var(--text-secondary);
     }
 
-    /* Индикатор шагов */
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -163,7 +160,6 @@
       color: var(--text-secondary);
     }
 
-    /* Карточка шага */
     .card {
       background: var(--bg-card);
       backdrop-filter: blur(16px);
@@ -206,7 +202,6 @@
       margin-bottom: 16px;
     }
 
-    /* Поля ввода */
     .field {
       margin-bottom: 14px;
     }
@@ -276,7 +271,6 @@
       display: block;
     }
 
-    /* Сводка на 3 шаге */
     .summary-box {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
@@ -310,7 +304,6 @@
       word-break: break-word;
     }
 
-    /* Кнопки навигации */
     .actions {
       display: flex;
       gap: 10px;
@@ -330,6 +323,11 @@
 
     button:active {
       transform: scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -408,7 +406,6 @@
     </div>
 
     <section class="card">
-      <!-- ЭТАП 1: ОСНОВНЫЕ ДАННЫЕ -->
       <div class="step-panel active" data-panel="1">
         <div class="section-title">Данные участника</div>
         <div class="section-hint">Укажи турнир, игровой ник, ID и контакт в Telegram</div>
@@ -445,12 +442,10 @@
         </div>
       </div>
 
-      <!-- ЭТАП 2: ОТДЕЛЬНЫЙ ЭТАП С 2 ПУСТЫМИ ПОЛЯМИ ДЛЯ ТЕБЯ -->
       <div class="step-panel" data-panel="2">
         <div class="section-title">Дополнительный этап</div>
         <div class="section-hint">Два свободных поля — настрой под свои задачи</div>
 
-        <!-- ПУСТОЕ ПОЛЕ №1: поменяй label, placeholder и required по вкусу -->
         <div class="field" data-field="custom_field_1">
           <label for="custom_field_1">
             <span>Поле 1 (свободное)</span>
@@ -460,7 +455,6 @@
           <div class="error-msg">Заполни это поле</div>
         </div>
 
-        <!-- ПУСТОЕ ПОЛЕ №2: поменяй label, placeholder и required по вкусу -->
         <div class="field" data-field="custom_field_2">
           <label for="custom_field_2">
             <span>Поле 2 (свободное)</span>
@@ -476,7 +470,6 @@
         </div>
       </div>
 
-      <!-- ЭТАП 3: ПРОВЕРКА И ОТПРАВКА -->
       <div class="step-panel" data-panel="3">
         <div class="section-title">Проверка заявки</div>
         <div class="section-hint">Убедись, что всё указано верно перед отправкой</div>
@@ -495,6 +488,8 @@
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const isTelegramWebApp = Boolean(tg && tg.initData && tg.initData.length > 0);
+
     if (tg) {
       tg.ready();
       tg.expand();
@@ -506,14 +501,12 @@
       }
     }
 
-    // Автоподстановка @username из Telegram, если доступно
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     const tgUsernameInput = document.getElementById("tg_username");
     if (tgUser && tgUser.username && !tgUsernameInput.value) {
       tgUsernameInput.value = `@${tgUser.username}`;
     }
 
-    // Автовыбор турнира из query-параметра ?tournament=t1
     const params = new URLSearchParams(window.location.search);
     const presetTournament = params.get("tournament");
     const tournamentSelect = document.getElementById("tournament_id");
@@ -522,6 +515,7 @@
     }
 
     let currentStep = 1;
+    let isSubmitting = false;
 
     function setStep(step) {
       currentStep = step;
@@ -575,7 +569,6 @@
       return {
         tournament_id: tournamentSelect.value,
         tournament_title: tTitle,
-        // Совместимость с обработчиком бота (team_name и players) + отдельные поля
         team_name: nick,
         players: `ID: ${gid} | TG: ${tgun}`,
         nickname: nick,
@@ -625,6 +618,7 @@
     document.getElementById("backTo2").addEventListener("click", () => setStep(2));
 
     document.getElementById("submitBtn").addEventListener("click", () => {
+      if (isSubmitting) return;
       if (!validateStep1()) {
         setStep(1);
         return;
@@ -632,15 +626,19 @@
 
       const payload = getFormData();
       const banner = document.getElementById("statusBanner");
+      const submitBtn = document.getElementById("submitBtn");
 
-      if (tg && typeof tg.sendData === "function") {
+      if (tg && typeof tg.sendData === "function" && isTelegramWebApp) {
+        isSubmitting = true;
+        submitBtn.disabled = true;
         tg.sendData(JSON.stringify(payload));
         banner.className = "status-banner ok show";
-        banner.textContent = "Данные отправлены в бота...";
+        banner.textContent = "Заявка отправлена в бот. Ожидайте сообщение в чате...";
       } else {
-        // Режим предпросмотра вне Telegram
         banner.className = "status-banner warn show";
-        banner.textContent = "Предпросмотр вне Telegram. JSON: " + JSON.stringify(payload);
+        banner.textContent =
+          "Открой форму именно через кнопку бота в Telegram (не по прямой ссылке в браузере). JSON: " +
+          JSON.stringify(payload);
       }
     });
   </script>
