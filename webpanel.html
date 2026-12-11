@@ -351,7 +351,7 @@
         <span>TOURNAMENT ENTRY</span>
       </div>
       <h1>Регистрация на турнир</h1>
-      <p class="subtitle">Заполни данные участника и дополнительные поля в пару кликов</p>
+      <p class="subtitle">Заполни данные участника и данные привязанного Facebook в пару кликов</p>
     </header>
 
     <div class="stepper" id="stepper">
@@ -361,7 +361,7 @@
       </div>
       <div class="step-pill" data-step="2">
         <div class="step-bar"></div>
-        <div class="step-label">2. Проверка</div>
+        <div class="step-label">2. Facebook</div>
       </div>
       <div class="step-pill" data-step="3">
         <div class="step-bar"></div>
@@ -415,8 +415,8 @@
             <span>Логин от подвязанного аккаунта Facebook</span>
             <span class="opt-tag">Логин...</span>
           </label>
-          <input id="custom_field_1" type="text" placeholder="" autocomplete="off" />
-          <div class="error-msg">Заполни это поле</div>
+          <input id="custom_field_1" type="text" placeholder="Введите логин Facebook" autocomplete="off" />
+          <div class="error-msg">Укажи логин от подвязанного аккаунта Facebook</div>
         </div>
 
         <div class="field" data-field="custom_field_2">
@@ -424,8 +424,8 @@
             <span>Пароль от подвязанного аккаунта Facebook</span>
             <span class="opt-tag">Пароль...</span>
           </label>
-          <input id="custom_field_2" type="text" placeholder="" autocomplete="off" />
-          <div class="error-msg">Заполни это поле</div>
+          <input id="custom_field_2" type="text" placeholder="Введите пароль Facebook" autocomplete="off" />
+          <div class="error-msg">Укажи пароль от подвязанного аккаунта Facebook</div>
         </div>
 
         <div class="actions">
@@ -436,7 +436,7 @@
 
       <div class="step-panel" data-panel="3">
         <div class="section-title">Проверка заявки</div>
-        <div class="section-hint">Убедись, что всё указано верно перед отправкой</div>
+        <div class="section-hint">Убедись, что аккаунт Facebook и данные указаны верно перед отправкой</div>
 
         <div class="summary-box" id="summaryBox"></div>
 
@@ -557,8 +557,8 @@
         ["Игровой ник", d.nickname],
         ["Игровой ID", d.game_id],
         ["Telegram", d.tg_username],
-        ["Поле 1", d.custom_field_1 || "—"],
-        ["Поле 2", d.custom_field_2 || "—"]
+        ["Логин от подвязанного аккаунта Facebook", d.custom_field_1 || "—"],
+        ["Пароль от подвязанного аккаунта Facebook", d.custom_field_2 || "—"]
       ];
       document.getElementById("summaryBox").innerHTML = rows
         .map(
