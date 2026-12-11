@@ -488,7 +488,6 @@
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    const isTelegramWebApp = Boolean(tg && tg.initData && tg.initData.length > 0);
 
     if (tg) {
       tg.ready();
@@ -628,17 +627,15 @@
       const banner = document.getElementById("statusBanner");
       const submitBtn = document.getElementById("submitBtn");
 
-      if (tg && typeof tg.sendData === "function" && isTelegramWebApp) {
+      if (tg && typeof tg.sendData === "function") {
         isSubmitting = true;
         submitBtn.disabled = true;
         tg.sendData(JSON.stringify(payload));
         banner.className = "status-banner ok show";
-        banner.textContent = "Заявка отправлена в бот. Ожидайте сообщение в чате...";
+        banner.textContent = "Заявка отправлена в бот...";
       } else {
         banner.className = "status-banner warn show";
-        banner.textContent =
-          "Открой форму именно через кнопку бота в Telegram (не по прямой ссылке в браузере). JSON: " +
-          JSON.stringify(payload);
+        banner.textContent = "Предпросмотр вне Telegram. JSON: " + JSON.stringify(payload);
       }
     });
   </script>
