@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Регистрация на турнир</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-base: #090b10;
+      --bg-elevated: rgba(18, 22, 34, 0.78);
+      --bg-card: rgba(24, 29, 45, 0.72);
+      --bg-input: rgba(12, 15, 24, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-focus: rgba(129, 140, 248, 0.75);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-violet: #8b5cf6;
+      --accent-grad: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+      --danger: #f43f5e;
+      --success: #10b981;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Атмосферный тёмный фон с сине-фиолетовыми акцентами */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(79, 70, 229, 0.14), transparent 50%),
+        linear-gradient(180deg, #0b0e17 0%, #080a0f 100%);
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at 50% 25%, black 20%, transparent 78%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    /* Шапка */
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue);
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Индикатор шагов */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: default;
+    }
+
+    .step-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      transition: background 0.25s ease;
+    }
+
+    .step-pill.active .step-bar {
+      background: var(--accent-grad);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.55);
+    }
+
+    .step-pill.done .step-bar {
+      background: rgba(99, 102, 241, 0.65);
+    }
+
+    .step-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .step-pill.active .step-label {
+      color: var(--text-primary);
+    }
+
+    .step-pill.done .step-label {
+      color: var(--text-secondary);
+    }
+
+    /* Карточка шага */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-panel {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .section-hint {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    /* Поля ввода */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .opt-tag {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      background: rgba(15, 19, 32, 0.96);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--danger);
+    }
+
+    .field.invalid input,
+    .field.invalid select,
+    .field.invalid textarea {
+      border-color: rgba(244, 63, 94, 0.7);
+    }
+
+    .field.invalid .error-msg {
+      display: block;
+    }
+
+    /* Сводка на 3 шаге */
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      font-size: 13px;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-key {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .summary-val {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* Кнопки навигации */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      flex: 1;
+      color: #ffffff;
+      background: var(--accent-grad);
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.48);
+    }
+
+    .btn-secondary {
+      color: var(--text-primary);
+      background: rgba(30, 37, 56, 0.85);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(39, 48, 72, 0.95);
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-banner.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .status-banner.warn {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <main class="app">
+    <header class="header">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span>TOURNAMENT ENTRY</span>
+      </div>
+      <h1>Регистрация на турнир</h1>
+      <p class="subtitle">Заполни данные участника и дополнительные поля в пару кликов</p>
+    </header>
+
+    <div class="stepper" id="stepper">
+      <div class="step-pill active" data-step="1">
+        <div class="step-bar"></div>
+        <div class="step-label">1. Игрок</div>
+      </div>
+      <div class="step-pill" data-step="2">
+        <div class="step-bar"></div>
+        <div class="step-label">2. Доп. поля</div>
+      </div>
+      <div class="step-pill" data-step="3">
+        <div class="step-bar"></div>
+        <div class="step-label">3. Отправка</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <!-- ЭТАП 1: ОСНОВНЫЕ ДАННЫЕ -->
+      <div class="step-panel active" data-panel="1">
+        <div class="section-title">Данные участника</div>
+        <div class="section-hint">Укажи турнир, игровой ник, ID и контакт в Telegram</div>
+
+        <div class="field" data-field="tournament_id">
+          <label for="tournament_id">Турнир</label>
+          <select id="tournament_id">
+            <option value="t1">Cup #1 (5v5)</option>
+            <option value="t2">Solo / Duo Cup</option>
+          </select>
+          <div class="error-msg">Выбери турнир</div>
+        </div>
+
+        <div class="field" data-field="nickname">
+          <label for="nickname">Игровой ник</label>
+          <input id="nickname" type="text" placeholder="Например: xShade" autocomplete="off" />
+          <div class="error-msg">Введи игровой ник</div>
+        </div>
+
+        <div class="field" data-field="game_id">
+          <label for="game_id">Игровой ID</label>
+          <input id="game_id" type="text" placeholder="Например: 123456789" autocomplete="off" />
+          <div class="error-msg">Укажи игровой ID</div>
+        </div>
+
+        <div class="field" data-field="tg_username">
+          <label for="tg_username">Ник в Telegram</label>
+          <input id="tg_username" type="text" placeholder="@username" autocomplete="off" />
+          <div class="error-msg">Укажи ник в Telegram</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="toStep2">Далее →</button>
+        </div>
+      </div>
+
+      <!-- ЭТАП 2: ОТДЕЛЬНЫЙ ЭТАП С 2 ПУСТЫМИ ПОЛЯМИ ДЛЯ ТЕБЯ -->
+      <div class="step-panel" data-panel="2">
+        <div class="section-title">Дополнительный этап</div>
+        <div class="section-hint">Два свободных поля — настрой под свои задачи</div>
+
+        <!-- ПУСТОЕ ПОЛЕ №1: поменяй label, placeholder и required по вкусу -->
+        <div class="field" data-field="custom_field_1">
+          <label for="custom_field_1">
+            <span>Поле 1 (свободное)</span>
+            <span class="opt-tag">пустое поле</span>
+          </label>
+          <input id="custom_field_1" type="text" placeholder="" autocomplete="off" />
+          <div class="error-msg">Заполни это поле</div>
+        </div>
+
+        <!-- ПУСТОЕ ПОЛЕ №2: поменяй label, placeholder и required по вкусу -->
+        <div class="field" data-field="custom_field_2">
+          <label for="custom_field_2">
+            <span>Поле 2 (свободное)</span>
+            <span class="opt-tag">пустое поле</span>
+          </label>
+          <input id="custom_field_2" type="text" placeholder="" autocomplete="off" />
+          <div class="error-msg">Заполни это поле</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="backTo1">← Назад</button>
+          <button type="button" class="btn-primary" id="toStep3">Далее →</button>
+        </div>
+      </div>
+
+      <!-- ЭТАП 3: ПРОВЕРКА И ОТПРАВКА -->
+      <div class="step-panel" data-panel="3">
+        <div class="section-title">Проверка заявки</div>
+        <div class="section-hint">Убедись, что всё указано верно перед отправкой</div>
+
+        <div class="summary-box" id="summaryBox"></div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="backTo2">← Назад</button>
+          <button type="button" class="btn-primary" id="submitBtn">Отправить заявку</button>
+        </div>
+
+        <div class="status-banner" id="statusBanner"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) {
+        try { tg.setHeaderColor("#090b10"); } catch (_) {}
+      }
+      if (tg.setBackgroundColor) {
+        try { tg.setBackgroundColor("#090b10"); } catch (_) {}
+      }
+    }
+
+    // Автоподстановка @username из Telegram, если доступно
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const tgUsernameInput = document.getElementById("tg_username");
+    if (tgUser && tgUser.username && !tgUsernameInput.value) {
+      tgUsernameInput.value = `@${tgUser.username}`;
+    }
+
+    // Автовыбор турнира из query-параметра ?tournament=t1
+    const params = new URLSearchParams(window.location.search);
+    const presetTournament = params.get("tournament");
+    const tournamentSelect = document.getElementById("tournament_id");
+    if (presetTournament && [...tournamentSelect.options].some(o => o.value === presetTournament)) {
+      tournamentSelect.value = presetTournament;
+    }
+
+    let currentStep = 1;
+
+    function setStep(step) {
+      currentStep = step;
+      document.querySelectorAll(".step-panel").forEach(panel => {
+        panel.classList.toggle("active", Number(panel.dataset.panel) === step);
+      });
+      document.querySelectorAll(".step-pill").forEach(pill => {
+        const s = Number(pill.dataset.step);
+        pill.classList.toggle("active", s === step);
+        pill.classList.toggle("done", s < step);
+      });
+      if (step === 3) {
+        renderSummary();
+      }
+    }
+
+    function setFieldInvalid(fieldName, invalid) {
+      const box = document.querySelector(`.field[data-field="${fieldName}"]`);
+      if (box) box.classList.toggle("invalid", invalid);
+    }
+
+    function validateStep1() {
+      let ok = true;
+      const nick = document.getElementById("nickname").value.trim();
+      const gid = document.getElementById("game_id").value.trim();
+      const tgun = document.getElementById("tg_username").value.trim();
+
+      setFieldInvalid("nickname", !nick);
+      if (!nick) ok = false;
+
+      setFieldInvalid("game_id", !gid);
+      if (!gid) ok = false;
+
+      setFieldInvalid("tg_username", !tgun);
+      if (!tgun) ok = false;
+
+      return ok;
+    }
+
+    function getFormData() {
+      const nick = document.getElementById("nickname").value.trim();
+      const gid = document.getElementById("game_id").value.trim();
+      let tgun = document.getElementById("tg_username").value.trim();
+      if (tgun && !tgun.startsWith("@")) {
+        tgun = `@${tgun}`;
+      }
+      const c1 = document.getElementById("custom_field_1").value.trim();
+      const c2 = document.getElementById("custom_field_2").value.trim();
+      const tTitle = tournamentSelect.options[tournamentSelect.selectedIndex].text;
+
+      return {
+        tournament_id: tournamentSelect.value,
+        tournament_title: tTitle,
+        // Совместимость с обработчиком бота (team_name и players) + отдельные поля
+        team_name: nick,
+        players: `ID: ${gid} | TG: ${tgun}`,
+        nickname: nick,
+        game_id: gid,
+        tg_username: tgun,
+        custom_field_1: c1,
+        custom_field_2: c2
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSummary() {
+      const d = getFormData();
+      const rows = [
+        ["Турнир", d.tournament_title],
+        ["Игровой ник", d.nickname],
+        ["Игровой ID", d.game_id],
+        ["Telegram", d.tg_username],
+        ["Поле 1", d.custom_field_1 || "—"],
+        ["Поле 2", d.custom_field_2 || "—"]
+      ];
+      document.getElementById("summaryBox").innerHTML = rows
+        .map(
+          ([k, v]) => `
+            <div class="summary-row">
+              <span class="summary-key">${escapeHtml(k)}</span>
+              <span class="summary-val">${escapeHtml(v)}</span>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    document.getElementById("toStep2").addEventListener("click", () => {
+      if (validateStep1()) setStep(2);
+    });
+
+    document.getElementById("backTo1").addEventListener("click", () => setStep(1));
+    document.getElementById("toStep3").addEventListener("click", () => setStep(3));
+    document.getElementById("backTo2").addEventListener("click", () => setStep(2));
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      if (!validateStep1()) {
+        setStep(1);
+        return;
+      }
+
+      const payload = getFormData();
+      const banner = document.getElementById("statusBanner");
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify(payload));
+        banner.className = "status-banner ok show";
+        banner.textContent = "Данные отправлены в бота...";
+      } else {
+        // Режим предпросмотра вне Telegram
+        banner.className = "status-banner warn show";
+        banner.textContent = "Предпросмотр вне Telegram. JSON: " + JSON.stringify(payload);
+      }
+    });
+  </script>
+</body>
+</html>
